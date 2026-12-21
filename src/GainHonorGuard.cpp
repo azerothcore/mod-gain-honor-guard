@@ -88,12 +88,12 @@ public:
 
     GainHonorGuard() : PlayerScript("GainHonorGuard") {}
 
-    void OnCreatureKill(Player* player, Creature* killed)  //override
+    void OnPlayerCreatureKill(Player* player, Creature* killed) override
     {
         RewardHonor(player, killed);
     }
 
-    void OnCreatureKilledByPet(Player* player, Creature* killed) //override
+    void OnPlayerCreatureKilledByPet(Player* player, Creature* killed) override
     {
         RewardHonor(player, killed);
     }
@@ -158,13 +158,13 @@ public:
         if (GainHonorGuardOnGuardKill && killed->ToCreature()->IsGuard() && GainHonorGuardOnGuardKillAnnounce)
         {
             std::ostringstream ss;
-            ss << "You have been awarded |cff4CFF00%i |rHonor.";
+            ss << "You have been awarded |cff4CFF00{} |rHonor.";
             ChatHandler(player->GetSession()).PSendSysMessage(ss.str().c_str(), honor);
         }
         else if (GainHonorGuardOnEliteKill && killed->ToCreature()->isElite() && GainHonorGuardOnEliteKillAnnounce)
         {
             std::ostringstream ss;
-            ss << "You have been awarded |cffFF8000%i |rHonor.";
+            ss << "You have been awarded |cffFF8000{} |rHonor.";
             ChatHandler(player->GetSession()).PSendSysMessage(ss.str().c_str(), honor);
         }
     }
@@ -172,10 +172,12 @@ public:
     //Reward Honor from either a Guard (creature 32768 flag) or Elite kill.
     void RewardHonor(Player* player, Creature* killed)
     {
-        if (!GainHonorGuardEnable || !player->IsAlive() || player->InArena() || player->HasAura(SPELL_AURA_PLAYER_INACTIVE))
+        if (!GainHonorGuardEnable || !player || !player->IsAlive() || player->InArena() || player->HasAura(SPELL_AURA_PLAYER_INACTIVE))
             return;
-        if (!killed && killed->HasAuraType(SPELL_AURA_NO_PVP_CREDIT))
+
+        if (!killed || killed->HasAuraType(SPELL_AURA_NO_PVP_CREDIT))
             return;
+
         if ((!GainHonorGuardOnGuardKill || !killed->ToCreature()->IsGuard()) && (!GainHonorGuardOnEliteKill || !killed->ToCreature()->isElite()))
             return;
 
