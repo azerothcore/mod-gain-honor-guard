@@ -11,6 +11,7 @@
 #include "Group.h"
 #include "Unit.h"
 #include "World.h"
+#include "WorldConfig.h"
 #include "WorldPacket.h"
 
 bool GainHonorGuardEnable = true;
@@ -137,10 +138,10 @@ public:
         }
         else
         {
-            honor_f *= sWorld->getRate(RATE_HONOR);
+            honor_f *= sWorld->getFloatConfig(RATE_HONOR);
         }
 
-        //sLog->outError("%u: gained honor with a rate: %0.2f", player->GetGUID(), sWorld->getRate(RATE_HONOR));
+        //sLog->outError("%u: gained honor with a rate: %0.2f", player->GetGUID(), sWorld->getFloatConfig(RATE_HONOR));
 
         // Convert Honor Back to an int to add to player
         int32 honor = int32(honor_f);
